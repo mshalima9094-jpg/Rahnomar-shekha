@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>রাহনুমার ছবি শেখা</title>
+<meta name="claude:search" content="ছোট শিশুদের ছবি দেখে বাংলা শব্দ শেখার অ্যাপ। ফল, প্রাণী, পাখি ইত্যাদির রঙিন কার্ড ছুঁলে নাম শোনা যায়, আর অধ্যায় শেষে কুইজ খেলা যায়। Bangla picture flashcards and quiz for toddlers.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#e6f4f1;--card:#fff;--ink:#17324d;--main:#0f7c70;--sun:#ffd166;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f2230;--card:#1b3446;--ink:#eef8f6;--main:#63d3c2;--sun:#8a6a14}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f2230;--card:#1b3446;--ink:#eef8f6;--main:#63d3c2;--sun:#8a6a14}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Baloo Da 2','Noto Sans Bengali',sans-serif;text-align:center}
+main{max-width:480px;margin:auto;padding:16px}
+h1{margin:8px 0;color:var(--main);font-size:2rem}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+button{font:inherit;font-weight:800;font-size:1.15rem;color:var(--ink);background:var(--card);border:3px solid transparent;border-radius:22px;padding:12px;cursor:pointer}
+button:focus-visible{border-color:var(--main)}
+button span{display:block;font-size:3.4rem;line-height:1.3}
+.wide{width:100%;background:var(--sun);margin-top:8px}
+.on{border-color:var(--main)}
+.big{width:100%;min-height:55vh}
+.big span{font-size:9rem}
+.big b{font-size:2.6rem}
+img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px}
+.pick{display:block;margin-top:12px;padding:10px;border:2px dashed var(--main);border-radius:16px}
+.pick input{display:block;width:100%;margin-top:6px}
+#msg{min-height:2.4em;font-size:1.5rem;font-weight:800;color:var(--main)}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#0f7c70">
+</head>
+<body>
+<main id="app"></main>
+<script>
+const raw=[
+["ফল","🍎আপেল,🍌কলা,🥭আম,🍊কমলা,🍇আঙুর,🍉তরমুজ,🍍আনারস,🍓স্ট্রবেরি,🍐নাশপাতি,🥥নারকেল"],
+["মাছ ও পানির প্রাণী","🐟মাছ,🦐চিংড়ি,🦀কাঁকড়া,🐋তিমি,🐬ডলফিন,🦈হাঙর,🐙অক্টোপাস,🐢কচ্ছপ,🐸ব্যাঙ,🐌শামুক"],
+["পশু","🐄গরু,🐐ছাগল,🐈বিড়াল,🐕কুকুর,🐘হাতি,🐅বাঘ,🦁সিংহ,🐎ঘোড়া,🐒বানর,🐇খরগোশ"],
+["পাখি","🦆হাঁস,🐔মুরগি,🦜টিয়া,🕊️কবুতর,🦚ময়ূর,🦉পেঁচা,🐓মোরগ,🦢রাজহাঁস,🐥ছানা,🐧পেঙ্গুইন"],
+["ইসলামিক","🕌মসজিদ,🕋কাবা,📖কুরআন,📿তাসবিহ,🌙চাঁদ,⭐তারা,🤲দোয়া,🧕হিজাব,🌴খেজুর গাছ,🐪উট"],
+["যানবাহন","🚗গাড়ি,🚆ট্রেন,🚌বাস,✈️উড়োজাহাজ,⛵নৌকা,🚲সাইকেল,🚑অ্যাম্বুলেন্স,🚚ট্রাক,🚁হেলিকপ্টার,🚀রকেট"],
+["জায়গা ও প্রকৃতি","🏠বাড়ি,🏫মাদ্রাসা,🏥হাসপাতাল,🌳গাছ,🌸ফুল,☀️সূর্য,🌧️বৃষ্টি,⛰️পাহাড়,🌈রংধনু,🌊ঢেউ"],
+["সবজি","🥕গাজর,🍅টমেটো,🥔আলু,🍆বেগুন,🥒শসা,🧅পেঁয়াজ,🌽ভুট্টা,🌶️মরিচ,🧄রসুন,🥦ব্রকলি"],
+["আমার শরীর","👁️চোখ,👂কান,👃নাক,👄মুখ,✋হাত,🦶পা,🦷দাঁত,👅জিভ,👍বুড়ো আঙুল,🦵হাঁটু"],
+["ঘরের জিনিস","⚽বল,📕বই,🥛দুধ,🥄চামচ,⏰ঘড়ি,🛏️বিছানা,🪑চেয়ার,☂️ছাতা,🔑চাবি,👟জুতা"]];
+const cats=raw.map(([n,s])=>({n,items:s.split(',').map(x=>{const i=x.search(/[\u0980-\u09FF]/);return{e:x.slice(0,i),w:x.slice(i)}})}));
+const app=document.getElementById('app');
+let ch=5,q=[],i=0,score=0,busy=false,ac;
+const mix=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
+const media={};let db,player;
+function keep(k,f){if(media[k])URL.revokeObjectURL(media[k]);if(f)media[k]=URL.createObjectURL(f);else delete media[k]}
+try{const r=indexedDB.open('rahnuma',1);r.onupgradeneeded=()=>r.result.createObjectStore('m');r.onsuccess=()=>{db=r.result;db.transaction('m').objectStore('m').openCursor().onsuccess=e=>{const c=e.target.result;if(c){keep(c.key,c.value);c.continue()}else if(document.querySelector('.home'))home()}}}catch(e){}
+function store(k,f,done){keep(k,f);const warn=()=>alertLine('এটা ফোনে জমা রাখা গেল না, অ্যাপ বন্ধ করলে থাকবে না।');try{const t=db.transaction('m','readwrite');f?t.objectStore('m').put(f,k):t.objectStore('m').delete(k);t.onabort=warn;done()}catch(e){done();warn()}}
+function alertLine(t){el('p',t)}
+function picker(label,type,k,done){const l=el('label',label,0,'pick'),x=el('input','',0,'',l);x.type='file';x.accept=type+'/*';x.onchange=()=>x.files[0]&&store(k,x.files[0],done)}
+const pic=it=>{const u=media['p:'+it.w]||media['w:'+it.w];return u?'<img alt="" src="'+u+'">':it.e};
+function say(t){try{if(player)player.pause();speechSynthesis.cancel();const k='a:'+(t.startsWith('মাশাআল্লাহ')?'praise':t.replace(' কোনটা?',''));if(media[k]){player=new Audio(media[k]);player.play().catch(()=>{});return}const u=new SpeechSynthesisUtterance(t);u.lang='bn-BD';u.rate=.7;u.pitch=1.15;const all=speechSynthesis.getVoices().filter(v=>v.lang.startsWith('bn')),v=all.find(v=>/nabanita|tanishaa|piya|female/i.test(v.name))||all[0];if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function chime(){try{ac=ac||new AudioContext();ac.resume();[523,659,784,1047].forEach((f,k)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+k*.12;o.frequency.value=f;g.gain.setValueAtTime(.2,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.3)})}catch(e){}}
+function el(tag,html,fn,cls,box){const x=document.createElement(tag);x.innerHTML=html;if(fn)x.onclick=fn;if(cls)x.className=cls;(box||app).append(x);return x}
+function clear(title){app.innerHTML='';el('h1',title)}
+function home(){busy=false;clear('রাহনুমার ছবি শেখা');app.firstChild.className='home';
+const t=el('div','',0,'grid');
+[[5,'অধ্যায় ১'],[10,'অধ্যায় ২']].forEach(([n,l])=>el('button',l+'<br>'+(n==5?'৫':'১০')+'টি শব্দ',()=>{ch=n;home()},ch==n?'on':'',t));
+const g=el('div','',0,'grid');
+cats.forEach(c=>el('button','<span>'+pic(c.items[0])+'</span>'+c.n,()=>learn(c,0),'',g));
+el('button','⭐ নাম বলার পরীক্ষা',()=>start('name'),'wide');
+el('button','👆 ছবি খোঁজার খেলা',()=>start('find'),'wide');
+picker('🎙️ "মাশাআল্লাহ রাহনুমা" নিজের কণ্ঠে দিন','audio','a:praise',()=>say('মাশাআল্লাহ রাহনুমা'))}
+function learn(c,k){clear(c.n);const it=c.items[k];
+el('button','<span>'+pic(it)+'</span><b>'+it.w+'</b>',()=>say(it.w),'big');
+el('p','ছবিতে ছুঁলে নাম শোনা যাবে');
+const g=el('div','',0,'grid');
+el('button','আগেরটা',()=>learn(c,(k+ch-1)%ch),'',g);el('button','পরেরটা',()=>learn(c,(k+1)%ch),'',g);
+el('button','🏠 শুরুতে যাই',home,'wide');
+const again=()=>learn(c,k);picker('📷 আসল ছবি দিন','image','p:'+it.w,again);picker('🎙️ কণ্ঠের রেকর্ডিং দিন','audio','a:'+it.w,again);
+if(media['p:'+it.w]||media['a:'+it.w])el('button','আমার ছবি ও কণ্ঠ মুছুন',()=>store('p:'+it.w,null,()=>store('a:'+it.w,null,again)),'wide');say(it.w)}
+function start(mode){const all=cats.flatMap(c=>c.items.slice(0,ch));q=mix(all).slice(0,ch);i=0;score=0;quiz(mode,all)}
+function quiz(mode,all){busy=false;
+if(i>=q.length){clear('মাশাআল্লাহ রাহনুমা! 🎉');el('p','⭐'.repeat(score)||'আবার খেলি').style.fontSize='2rem';el('button','আবার খেলি',()=>start(mode),'wide');el('button','🏠 শুরুতে যাই',home,'wide');chime();say('মাশাআল্লাহ রাহনুমা');return}
+const it=q[i];
+const praise=()=>{if(busy)return;busy=true;score++;msg.textContent='মাশাআল্লাহ রাহনুমা! 🌟';chime();say('মাশাআল্লাহ রাহনুমা');const n=++i;setTimeout(()=>{if(busy&&i===n&&msg.isConnected)quiz(mode,all)},2600)};
+let msg;
+if(mode=='name'){clear('এটা কী?');el('button','<span>'+pic(it)+'</span>',()=>say('এটা কী?'),'big');msg=el('div','');msg.id='msg';
+const g=el('div','',0,'grid');
+el('button','✅ ঠিক বলেছে',praise,'',g);
+el('button','🔁 শিখিয়ে দিই',()=>{if(busy)return;msg.textContent='এটা '+it.w;say('এটা '+it.w+'। বলো, '+it.w)},'',g);
+el('button','পরের ছবি',()=>{if(busy)return;i++;quiz(mode,all)},'wide');say('এটা কী?')}
+else{clear(it.w+' কোনটা?');const g=el('div','',0,'grid');
+mix([it,...mix(all.filter(x=>x.w!=it.w)).slice(0,3)]).forEach(o=>el('button','<span>'+pic(o)+'</span>',()=>{if(busy)return;if(o===it)praise();else{msg.textContent='আবার দেখো';say('আবার দেখো। '+it.w+' কোনটা?')}},'',g));
+msg=el('div','');msg.id='msg';el('button','🔊 আবার শুনি',()=>say(it.w+' কোনটা?'),'wide');say(it.w+' কোনটা?')}
+el('button','🏠 শুরুতে যাই',home,'wide')}
+home();
+const T=["Apple", "Banana", "Mango", "Orange (fruit)", "Grape", "Watermelon", "Pineapple", "Strawberry", "Pear", "Coconut", "Fish", "Shrimp", "Crab", "Humpback whale", "Dolphin", "Shark", "Octopus", "Turtle", "Frog", "Snail", "Cattle", "Goat", "Cat", "Dog", "Elephant", "Tiger", "Lion", "Horse", "Monkey", "Rabbit", "Duck", "Chicken", "Parrot", "Rock dove", "Peafowl", "Owl", "Rooster", "Swan", "Chick (young bird)", "Penguin", "Mosque", "Kaaba", "Quran", "Misbaha", "Moon", "Star", "Dua", "Hijab", "Date palm", "Camel", "Car", "Train", "Bus", "Airplane", "Boat", "Bicycle", "Ambulance", "Truck", "Helicopter", "Rocket", "House", "Madrasa", "Hospital", "Tree", "Flower", "Sun", "Rain", "Mountain", "Rainbow", "Wind wave", "Carrot", "Tomato", "Potato", "Eggplant", "Cucumber", "Onion", "Maize", "Chili pepper", "Garlic", "Broccoli", "Human eye", "Ear", "Human nose", "Human mouth", "Hand", "Foot", "Human tooth", "Tongue", "Thumb", "Knee", "Ball", "Book", "Milk", "Spoon", "Clock", "Bed", "Chair", "Umbrella", "Key (lock)", "Shoe"];
+async function loadReal(){const all=cats.flatMap(c=>c.items);let n=0;
+for(let k=0;k<all.length;k++){const key='w:'+all[k].w;if(media[key])continue;
+try{const j=await(await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(T[k]))).json();
+const r=await fetch(j.thumbnail.source);if(!r.ok)continue;const blob=await r.blob();keep(key,blob);
+if(db)db.transaction('m','readwrite').objectStore('m').put(blob,key);
+if(++n%10==0&&document.querySelector('.home'))home()}catch(e){}
+await new Promise(f=>setTimeout(f,200))}
+if(n&&document.querySelector('.home'))home()}
+setTimeout(loadReal,1500);
+</script>
+<div style="max-width:480px;margin:auto;padding:0 16px 16px"><button id="inst" class="wide">📲 অ্যাপ ইনস্টল করুন</button><p id="hint"></p><p><small>আসল ছবি: <a href="https://commons.wikimedia.org" style="color:inherit">Wikipedia / Wikimedia Commons</a></small></p></div>
+<script>
+let ask;const b=document.getElementById('inst'),hint=document.getElementById('hint');
+if(matchMedia('(display-mode: standalone)').matches)b.hidden=true;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e});
+addEventListener('appinstalled',()=>{b.hidden=true;hint.textContent=''});
+b.onclick=async()=>{if(ask){ask.prompt();await ask.userChoice;ask=null}else hint.textContent='Chrome-এর ⋮ মেনু থেকে “Add to Home screen” বা “Install app” চাপুন।'};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
